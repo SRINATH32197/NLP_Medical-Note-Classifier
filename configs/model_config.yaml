@@ -1,0 +1,90 @@
+model:
+  ner:
+    model_name: "d4data/biomedical-ner-all"   # HuggingFace biomedical NER
+    fallback_model: "en_core_sci_sm"           # SciSpacy fallback
+    batch_size: 16
+    max_length: 512
+    confidence_threshold: 0.75
+
+  classifier:
+    model_name: "emilyalsentzer/Bio_ClinicalBERT"
+    num_labels: 20          # Top 20 ICD-10 chapter groups
+    max_length: 512
+    batch_size: 8
+    learning_rate: 2.0e-5
+    num_epochs: 5
+    warmup_ratio: 0.1
+    weight_decay: 0.01
+    output_dir: "./models/classifier"
+
+  embeddings:
+    model_name: "FremyCompany/BioLORD-2023"
+    dimension: 768
+    batch_size: 32
+
+deidentification:
+  engine: "presidio"
+  entities:
+    - PERSON
+    - PHONE_NUMBER
+    - EMAIL_ADDRESS
+    - LOCATION
+    - DATE_TIME
+    - US_SSN
+    - MEDICAL_LICENSE
+    - US_PASSPORT
+    - CREDIT_CARD
+    - IBAN_CODE
+  anonymization_operator: "replace"    # replace | mask | redact
+  score_threshold: 0.6
+
+negation:
+  window_size: 5
+  negation_terms:
+    - "no"
+    - "not"
+    - "denies"
+    - "denied"
+    - "without"
+    - "absent"
+    - "negative for"
+    - "never"
+    - "rules out"
+    - "ruled out"
+
+icd10:
+  chapters:
+    "I": "Infectious and Parasitic Diseases"
+    "II": "Neoplasms"
+    "III": "Blood and Immune Disorders"
+    "IV": "Endocrine and Metabolic Diseases"
+    "V": "Mental and Behavioural Disorders"
+    "VI": "Nervous System Diseases"
+    "VII": "Eye Disorders"
+    "VIII": "Ear Disorders"
+    "IX": "Circulatory System Diseases"
+    "X": "Respiratory System Diseases"
+    "XI": "Digestive System Diseases"
+    "XII": "Skin Disorders"
+    "XIII": "Musculoskeletal Disorders"
+    "XIV": "Genitourinary Disorders"
+    "XV": "Pregnancy and Childbirth"
+    "XVI": "Perinatal Conditions"
+    "XVII": "Congenital Anomalies"
+    "XVIII": "Symptoms and Signs"
+    "XIX": "Injury and Poisoning"
+    "XX": "External Causes"
+
+evaluation:
+  metrics:
+    - f1
+    - precision
+    - recall
+    - auc_roc
+    - cohens_kappa
+  cross_validation_folds: 5
+
+mlflow:
+  experiment_name: "clinicallens"
+  tracking_uri: "http://localhost:5000"
+  artifact_location: "./mlartifacts"

@@ -1,0 +1,49 @@
+app:
+  name: "ClinicalLens"
+  version: "0.1.0"
+  description: "Clinical NLP Classifier for Phenotype & Diagnostic Correlation"
+  debug: false
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  cors_origins:
+    - "http://localhost:8501"   # Streamlit
+    - "http://localhost:3000"   # Dev
+
+database:
+  pool_size: 10
+  max_overflow: 20
+  pool_timeout: 30
+  echo: false
+
+vector_store:
+  backend: "chromadb"    # chromadb | faiss
+  collection_name: "clinical_notes"
+  distance_metric: "cosine"
+  persist_directory: "./chroma_db"
+
+graph:
+  max_nodes_display: 100
+  min_edge_weight: 2       # Min co-occurrence count
+  layout: "spring"
+
+dashboard:
+  theme: "dark"
+  max_note_length: 5000
+  entity_colors:
+    CONDITION: "#EF4444"
+    SYMPTOM: "#F97316"
+    MEDICATION: "#3B82F6"
+    PROCEDURE: "#8B5CF6"
+    LAB_VALUE: "#10B981"
+    ANATOMY: "#F59E0B"
+    NEGATED: "#6B7280"
+
+logging:
+  level: "INFO"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {name}:{function}:{line} | {message}"
+  file: "./logs/clinicallens.log"
+  rotation: "10 MB"
+  retention: "1 week"
